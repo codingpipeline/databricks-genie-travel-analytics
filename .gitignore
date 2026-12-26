@@ -29,3 +29,6 @@ ravitej_project/data/
 ravitej_project/.pipeline_id
 ravitej_project/genie/.space_id
 ravitej_project/genie/last_eval.json
+
+# local scripts that draw the diagrams and videos
+workflow_images/*.py

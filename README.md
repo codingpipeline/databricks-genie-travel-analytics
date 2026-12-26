@@ -79,7 +79,7 @@ Genie and Python.
 | `ravitej_project/sql/` | Catalog setup, metric view and checks |
 | `ravitej_project/genie/` | Agent definition, benchmarks and the saved demo answers |
 | `ravitej_project/notebooks/` | Walkthrough notebook |
-| `workflow_images/` | Diagrams, videos and the scripts that draw them |
+| `workflow_images/` | Diagrams and videos |
 
 ## What is built
 
@@ -125,17 +125,6 @@ python genie/build_agent.py --eval
 ```
 
 `notebooks/walkthrough.sql` is a Databricks notebook that shows the results. `sql/checks.sql` holds the same checks.
-
-## Diagrams
-
-`workflow_images/` holds four diagrams and a 12-second video.
-
-```bash
-python workflow_images/make_diagrams.py         # needs Edge or Chrome
-python workflow_images/animate_architecture.py  # also needs ffmpeg
-python ravitej_project/genie/ask.py             # saves fresh Genie answers
-python workflow_images/genie_replay_video.py    # turns them into a 4:5 video (a replay, not a screen recording)
-```
 
 ## Limits
 
