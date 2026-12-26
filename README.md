@@ -10,8 +10,8 @@ Videos: [Genie answering questions](workflow_images/ravitej_genie_demo.mp4) (a r
 
 ## Credit
 
-I learned from the Codebasics AtliQ Air walkthrough on Databricks Genie. The architecture diagram and its video
-are adapted from theirs, and I rebuilt the project for a travel booking use case.
+I learned from the Codebasics AtliQ Air walkthrough on Databricks Genie and redesigned it for my own
+travel booking use case.
 
 ## The problem
 

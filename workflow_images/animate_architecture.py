@@ -15,26 +15,21 @@ import make_diagrams as d
 FPS, STAGE_SECONDS = 30, 2.0
 OUT = d.OUT / "ravitej_architecture.mp4"
 
-# (caption, colour, highlighted node centres, paths the dots travel along)
+# (caption, colour, highlighted boxes, paths the dots travel along)
 STAGES = [
-    ("1. Ten raw files land in Bronze, exactly as they arrived", d.BRONZE,
-     [(160, 530), (480, 530)], [[(200, 530), (437, 530)]]),
-    ("2. A Lakeflow pipeline cleans Bronze into Silver", d.VIOLET,
-     [(620, 340), (760, 530)],
-     [[(620, 380), (620, 440), (480, 440), (480, 487)], [(620, 380), (620, 440), (760, 440), (760, 487)],
-      [(520, 530), (717, 530)]]),
-    ("3. Bad rows go to Quarantine with the reason", d.CORAL,
-     [(760, 760)], [[(760, 640), (760, 717)]]),
-    ("4. Metrics, instructions and masks teach and guard the agent", d.TEAL,
-     [(1070, 330), (1070, 630), (1070, 810)],
-     [[(800, 530), (900, 530), (900, y), (1027, y)] for y in (330, 630, 810)]),
-    ("5. The Genie Agent is tested against benchmark questions", d.VIOLET,
-     [(1420, 340), (1420, 530), (1420, 800)],
-     [[(1110, y), (1240, y), (1240, 530), (1377, 530)] for y in (330, 630, 810)]
-     + [[(1420, 382), (1420, 487)], [(1420, 750), (1420, 652)]]),
-    ("6. Sandeep and Ravitej ask in plain English and get answers", d.TEAL,
-     [(1730, 430), (1730, 650)],
-     [[(1460, 530), (1620, 530), (1620, y), (1687, y)] for y in (430, 650)]),
+    ("1. Ten booking files arrive and Bronze keeps an untouched copy", d.BRONZE,
+     ["files", "raw"], [[(430, 365), (507, 365)]]),
+    ("2. Six checks run on every booking row", d.VIOLET,
+     ["checks"], [[(810, 365), (887, 365)]]),
+    ("3. Good rows go to Silver, the rest are held with a reason", d.CORAL,
+     ["trusted", "held"],
+     [[(1210, 345), (1268, 345), (1268, 292), (1327, 292)], [(1210, 385), (1268, 385), (1268, 452), (1327, 452)]]),
+    ("4. Shared numbers, hidden contacts and house rules guide the agent", d.TEAL,
+     ["metrics", "privacy", "rules"], [[(1820, 292), (1842, 292), (1842, 565), (960, 565), (960, 582)]]),
+    ("5. Ten test questions check the agent's answers", d.VIOLET,
+     ["tests", "agent"], [[(960, 765), (960, 852)], [(530, 912), (757, 912)]]),
+    ("6. Sandeep and Ravitej ask, and see the SQL behind each answer", d.TEAL,
+     ["people", "agent"], [[(1390, 890), (1163, 890)], [(1160, 938), (1387, 938)]]),
 ]
 
 
@@ -55,16 +50,17 @@ def frame(base, n):
     caption, color, nodes, paths = STAGES[index]
     glow = 0.5 + 0.5 * math.sin(progress * math.pi * 4)
     out = []
-    for cx, cy in nodes:
-        out.append(f'<rect x="{cx - 49}" y="{cy - 49}" width="98" height="98" rx="24" fill="none" '
+    for key in nodes:
+        x, y, w, h = d.BOXES[key]
+        out.append(f'<rect x="{x - 9}" y="{y - 9}" width="{w + 18}" height="{h + 18}" rx="20" fill="none" '
                    f'stroke="{color}" stroke-width="{4 + 3 * glow:.1f}" opacity="{0.55 + 0.4 * glow:.2f}"/>')
     for path in paths:
         for k in range(3):
             x, y = point_at(path, (progress * 1.5 + k / 3) % 1)
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="14" fill="{color}" opacity="0.22"/>'
                        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{color}"/>')
-    out.append(d.rect(520, 1006, 880, 52, d.WHITE, color, 26, 2))
-    out.append(d.text(960, 1040, caption, 22, color, 700, "middle"))
+    out.append(d.rect(520, 1014, 880, 52, d.WHITE, color, 26, 2))
+    out.append(d.text(960, 1048, caption, 22, color, 700, "middle"))
     return base.replace("</svg>", "".join(out) + "</svg>")
 
 

@@ -226,92 +226,57 @@ def ask():
     return page("Ask a question, get a checkable answer", "What happens inside the Genie Agent when the business asks", "4 of 4 · Ask Genie", "".join(b))
 
 
-ICONS = {
-    "files": "M9 4h9l5 5v15H9z M18 4v5h5 M5 9v19h14",
-    "code": "M11 10l-6 6 6 6 M21 10l6 6-6 6 M18 7l-4 18",
-    "db": "M7 8c0-5 18-5 18 0s-18 5-18 0v16c0 5 18 5 18 0V8 M7 16c0 5 18 5 18 0",
-    "table": "M6 6h20v20H6z M6 13h20 M13 13v13",
-    "shield": "M16 4l11 4v8c0 7-5 10-11 12C10 26 5 23 5 16V8z M16 11v7 M16 22v1",
-    "gauge": "M5 23a11 11 0 1 1 22 0 M16 23l6-8",
-    "list": "M5 9l2 2 4-4 M15 9h12 M5 17l2 2 4-4 M15 17h12 M15 25h12",
-    "eye": "M4 16q12-14 24 0q-12 14-24 0 M16 13a3 3 0 1 0 .1 0 M6 27L26 5",
-    "door": "M9 28V4h14v24 M5 28h22 M19 16v1",
-    "bot": "M7 11h18v15H7z M16 11V5 M12 17v2 M20 17v2 M13 23h6 M3 16v5 M29 16v5",
-    "check": "M9 6h14v22H9z M13 4h6v5h-6z M12 18l3 3 5-6",
-    "user": "M16 5a5 5 0 1 0 .1 0 M6 27c0-13 20-13 20 0",
+# x, y, width, height of every card; the animation highlights the same boxes
+BOXES = {
+    "files": (90, 300, 340, 130), "raw": (510, 300, 300, 130), "checks": (890, 300, 320, 130),
+    "trusted": (1330, 232, 490, 120), "held": (1330, 392, 490, 120),
+    "metrics": (90, 640, 540, 105), "privacy": (690, 640, 540, 105), "rules": (1290, 640, 530, 105),
+    "tests": (90, 855, 440, 115), "agent": (760, 855, 400, 115), "people": (1390, 855, 430, 115),
 }
 
 
-def node(cx, cy, icon, title, sub="", color=SILVER, bg=WHITE):
-    out = (rect(cx - 40, cy - 40, 80, 80, bg, color, 18, 2.5, shadow=True)
-           + f'<path d="{ICONS[icon]}" transform="translate({cx - 24} {cy - 24}) scale(1.5)" fill="none" '
-             f'stroke="{color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
-           + text(cx, cy + 72, title, 22, INK, 700, "middle"))
-    return out + (text(cx, cy + 99, sub, 17, MUTED, 400, "middle") if sub else "")
+def tile(key, title, line, color, bg):
+    x, y, w, h = BOXES[key]
+    return (rect(x, y, w, h, WHITE, color, 14, 2, shadow=True)
+            + rect(x + 14, y + 16, 10, h - 32, color, color, 5, 0)
+            + text(x + 44, y + h / 2 - 8, title, 25, color, 700)
+            + text(x + 44, y + h / 2 + 28, line, 19, MUTED))
 
 
 def architecture():
     b = []
-    for x, label in ((160, "INPUT"), (620, "BUILD AND STORE"), (1070, "TEACH AND GUARD"), (1420, "AI"), (1730, "PEOPLE")):
-        b.append(text(x, 218, label, 18, MUTED, 700, "middle", spacing=3))
-    b.append(rect(320, 240, 930, 750, "#EEF2F7", "#B9C6D8", 26, 2, "8 8"))
+    for y, h, label, bg in ((195, 350, "FIRST, CLEAN THE DATA", "#EEF2F7"),
+                            (585, 180, "THEN, TEACH THE AGENT WHAT IT MEANS", "#EDF6F4"),
+                            (805, 185, "FINALLY, ASK AND CHECK", "#F1EEFC")):
+        b.append(rect(60, y, 1800, h, bg, bg, 22, 0))
+        b.append(text(90, y + 34, label, 17, MUTED, 700, spacing=3))
 
-    # connectors first, so nodes sit on top
-    def line(d, color=SILVER, dash=None):
-        extra = f' stroke-dasharray="{dash}"' if dash else ""
-        return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="3"{extra}/>'
-    b.append(arrow("M200 530 H437"))
-    b.append(arrow("M520 530 H717"))
-    b.append(line("M620 380 V440 M480 440 H760", VIOLET))
-    b.append(arrow("M480 440 V487", VIOLET))
-    b.append(arrow("M760 440 V487", VIOLET))
-    b.append(arrow("M760 640 V717", CORAL, "7 7"))
-    b.append(arrow("M800 530 H1377"))
-    b.append(line("M900 330 V810"))
-    b.append(line("M1240 330 V810"))
-    for y in (330, 810):
-        b.append(arrow(f"M900 {y} H1027"))
-        b.append(line(f"M1110 {y} H1240"))
-    b.append(arrow("M900 630 H1027"))
-    b.append(line("M1110 630 H1240"))
-    b.append(arrow("M1420 382 V487"))
-    b.append(arrow("M1420 750 V652", SILVER))
-    b.append(arrow("M1460 530 H1620", VIOLET))
-    b.append(line("M1620 430 V650", VIOLET))
-    b.append(arrow("M1620 430 H1687", VIOLET))
-    b.append(arrow("M1620 650 H1687", VIOLET))
+    b.append(arrow("M430 365 H507"))
+    b.append(arrow("M810 365 H887"))
+    b.append(arrow("M1210 345 H1268 V292 H1327", TEAL))
+    b.append(arrow("M1210 385 H1268 V452 H1327", CORAL, "7 7"))
+    b.append(arrow("M1820 292 H1842 V565 H960 V582", TEAL))
+    b.append(arrow("M960 765 V852", TEAL))
+    b.append(arrow("M530 912 H757", VIOLET, "7 7"))
+    b.append(arrow("M1390 890 H1163", VIOLET))
+    b.append(arrow("M1160 938 H1387", VIOLET))
+    b.append(text(1275, 878, "question", 17, VIOLET, 600, "middle"))
+    b.append(text(1275, 964, "table + SQL", 17, VIOLET, 600, "middle"))
 
-    b.append(node(160, 530, "files", "10 raw files", "bookings, flights, hotels..."))
-    b.append(node(620, 340, "code", "", color=VIOLET, bg=VIOLET_BG))
-    b.append(text(692, 336, "Lakeflow pipeline", 22, INK, 700))
-    b.append(text(692, 363, "SQL, the builder", 17, MUTED))
-    b.append(node(480, 530, "db", "Bronze", "raw, as it arrived", BRONZE, BRONZE_BG))
-    b.append(node(760, 530, "table", "Silver", "clean tables", SILVER, SILVER_BG))
-    b.append(node(760, 760, "shield", "Quarantine", "bad rows + reason", CORAL, CORAL_BG))
-
-    b.append(node(1070, 330, "gauge", "Metric view", "booking_metrics", GOLD, GOLD_BG))
-    b.append(node(1070, 630, "list", "Instructions", "examples + rules", TEAL, TEAL_BG))
-    b.append(node(1070, 810, "eye", "", color=CORAL, bg=CORAL_BG))
-    b.append(text(1070, 882, "Filters + masks", 22, INK, 700, "middle"))
-    b.append(text(1070, 909, "who sees what", 17, MUTED, 400, "middle"))
-
-    b.append(text(350, 800, "Unity Catalog", 23, INK, 700))
-    for i, t in enumerate(("catalog ravitej_travel", "permissions", "lineage", "audit")):
-        b.append(text(350, 838 + i * 31, t, 18, MUTED))
-
-    b.append(node(1420, 340, "door", "", color=TEAL, bg=TEAL_BG))
-    b.append(text(1492, 336, "Genie One", 22, INK, 700))
-    b.append(text(1492, 363, "the front door", 17, MUTED))
-    b.append(node(1420, 530, "bot", "", color=VIOLET, bg=VIOLET_BG))
-    b.append(rect(1350, 578, 140, 66, PAPER, PAPER, 4, 0))
-    b.append(text(1420, 602, "Genie Agent", 22, INK, 700, "middle"))
-    b.append(text(1420, 629, "Travel Analyst", 17, MUTED, 400, "middle"))
-    b.append(node(1420, 800, "check", "Benchmarks", "10-question exam", TEAL, TEAL_BG))
-
-    for y, name, role in ((430, "Sandeep", "revenue manager"), (650, "Ravitej", "operations lead")):
-        b.append(node(1730, y, "user", name, role, TEAL, WHITE))
-
-    return page("Who builds it, what guards it, who uses it", "Genie Agent architecture for flights and stays", "2 of 4 · Architecture", "".join(b))
+    b.append(tile("files", "10 booking files", "as sent by apps and partners", SILVER, SILVER_BG))
+    b.append(tile("raw", "Bronze", "an untouched copy", BRONZE, BRONZE_BG))
+    b.append(tile("checks", "6 checks", "run on every booking row", VIOLET, VIOLET_BG))
+    b.append(tile("trusted", "Silver: 19,531 rows", "passed, safe to report on", TEAL, TEAL_BG))
+    b.append(tile("held", "Quarantine: 620 rows", "held back, each with a reason", CORAL, CORAL_BG))
+    b.append(tile("metrics", "One meaning per number", "metric view for revenue and cancellations", GOLD, GOLD_BG))
+    b.append(tile("privacy", "Contact details hidden", "masks on email and phone in Silver", CORAL, CORAL_BG))
+    b.append(tile("rules", "House rules", "written instructions and sample SQL", TEAL, TEAL_BG))
+    b.append(tile("tests", "10 test questions", "9 marked correct", VIOLET, VIOLET_BG))
+    b.append(tile("agent", "Travel Analyst", "a Databricks Genie Agent", VIOLET, VIOLET_BG))
+    b.append(tile("people", "Sandeep and Ravitej", "revenue and operations", TEAL, TEAL_BG))
+    return page("From messy booking files to answers you can check",
+                "Built with a Lakeflow pipeline, Unity Catalog and Genie on Databricks",
+                "2 of 4 · Architecture", "".join(b))
 
 
 def find_browser():
