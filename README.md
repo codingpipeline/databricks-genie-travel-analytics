@@ -1,8 +1,74 @@
-# Ravitej: flight and hotel bookings on Databricks
+# Ravitej Travel: ask your booking data questions in plain English
 
-A demo lakehouse for an imaginary online travel company. All data, names and numbers are made up.
+A demo lakehouse on Databricks for an imaginary company that sells flights and hotel stays.
+All data, names and numbers are made up.
 
 ![Architecture](workflow_images/02_architecture.png)
+
+Videos: [Genie answering questions](workflow_images/ravitej_genie_demo.mp4) (a replay of real answers) ·
+[architecture walkthrough](workflow_images/ravitej_architecture.mp4)
+
+## The problem
+
+A travel company collects bookings, payments, cancellations, partner lists, reviews and support tickets as
+separate files. Some rows are wrong: duplicates, unknown customers, negative amounts, payments that do not
+match. A revenue manager who asks "which hotels had the most cancellations last weekend?" usually waits for
+an analyst, and then has to trust that bad rows were left out.
+
+## What this project does
+
+1. **Lands** 10 raw files and keeps them exactly as they arrived (Bronze).
+2. **Checks** every booking row. Good rows go to Silver. Bad rows go to a quarantine table with a reason.
+3. **Protects** personal data: emails and phone numbers are masked.
+4. **Defines** revenue and cancellation figures once, in a metric view, so every answer uses the same meaning.
+5. **Answers** plain-English questions through a Genie Agent, which shows the SQL behind each answer.
+6. **Tests** the agent with 10 benchmark questions that have known SQL answers.
+
+![Data flow](workflow_images/01_overview.png)
+
+## Data quality checks
+
+| Reason code | A booking is rejected when |
+|---|---|
+| `duplicate_booking` | the booking ID is missing or already seen |
+| `unknown_customer` | the customer is not in the customer list |
+| `bad_dates` | a hotel check-out is not after check-in |
+| `bad_amount` | the amount is not above zero |
+| `bad_currency` | the currency is not INR, USD or EUR |
+| `payment_mismatch` | the payments do not add up to the booking amount |
+
+Nothing is dropped silently: Silver rows plus quarantined rows always equal Bronze rows.
+
+## Questions you can ask
+
+- Which Goa hotels had the most cancellations last weekend?
+- How much of their refund money is paid and how much is still pending?
+- What are the top 5 flight routes by confirmed revenue?
+- How many booking rows were quarantined for each reason?
+
+## What I learned from testing the agent
+
+- It first counted every booking as "confirmed". The metric view had no confirmed-bookings measure; adding one
+  fixed the number.
+- It called pending refunds "processed". An instruction that separates refunds due from refunds paid fixed that.
+
+So a Genie Agent is only as good as the definitions and rules you give it, and benchmarks are worth writing.
+
+## Built with
+
+Databricks Unity Catalog, Lakeflow Spark Declarative Pipelines (SQL), a serverless SQL warehouse, metric views,
+Genie and Python.
+
+## Folder guide
+
+| Path | Contents |
+|---|---|
+| `ravitej_project/generate_data.py` | Creates the 10 source files, with bad rows planted on purpose |
+| `ravitej_project/pipeline/` | Bronze and Silver pipeline code |
+| `ravitej_project/sql/` | Catalog setup, metric view and checks |
+| `ravitej_project/genie/` | Agent definition, benchmarks and the saved demo answers |
+| `ravitej_project/notebooks/` | Walkthrough notebook |
+| `workflow_images/` | Diagrams, videos and the scripts that draw them |
 
 ## What is built
 
