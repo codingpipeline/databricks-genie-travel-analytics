@@ -1,0 +1,140 @@
+[
+  {
+    "question": "Which Goa hotels had the most cancellations last weekend?",
+    "status": "COMPLETED",
+    "seconds": 14.0,
+    "sql": "SELECT h.hotel_name, COUNT(*) AS cancels, SUM(c.refund_amount) AS refunds\nFROM ravitej_travel.silver.cancellations c\nJOIN ravitej_travel.silver.hotels h ON c.hotel_id = h.hotel_id\nWHERE h.city = 'Goa'\n  AND c.cancelled_on BETWEEN '2026-12-19' AND '2026-12-20'\nGROUP BY h.hotel_name\nORDER BY cancels DESC",
+    "columns": [
+      "hotel_name",
+      "cancels",
+      "refunds"
+    ],
+    "rows": [
+      [
+        "Palm Tide Resort",
+        "14",
+        "105840.00"
+      ],
+      [
+        "Casa Marigold",
+        "9",
+        "103200.00"
+      ],
+      [
+        "Blue Heron Stay",
+        "6",
+        "48000.00"
+      ],
+      [
+        "Saffron Sands",
+        "2",
+        "25200.00"
+      ]
+    ],
+    "text": "The Goa hotels with the most cancellations last weekend were **Palm Tide Resort** with 14 cancellations and **Casa Marigold** with 9 cancellations. Other hotels with notable cancellations include:\n- **Blue Heron Stay**: 6 cancellations\n- **Saffron Sands**: 2 cancellations\nPalm Tide Resort also had the highest refund amount among these hotels.Would you prefer to see cancellations for the entire last week instead of just the weekend?"
+  },
+  {
+    "question": "How much of their refund money is paid and how much is still pending?",
+    "status": "COMPLETED",
+    "seconds": 13.9,
+    "sql": "SELECT h.hotel_name,\n  SUM(CASE WHEN c.refund_completed_on IS NOT NULL THEN c.refund_amount ELSE 0 END) AS paid_refunds,\n  SUM(CASE WHEN c.refund_completed_on IS NULL THEN c.refund_amount ELSE 0 END) AS pending_refunds\nFROM ravitej_travel.silver.cancellations c\nJOIN ravitej_travel.silver.hotels h ON c.hotel_id = h.hotel_id\nWHERE h.city = 'Goa'\n  AND c.cancelled_on BETWEEN '2026-12-19' AND '2026-12-20'\nGROUP BY h.hotel_name\nORDER BY paid_refunds DESC",
+    "columns": [
+      "hotel_name",
+      "paid_refunds",
+      "pending_refunds"
+    ],
+    "rows": [
+      [
+        "Casa Marigold",
+        "69600.00",
+        "33600.00"
+      ],
+      [
+        "Palm Tide Resort",
+        "59040.00",
+        "46800.00"
+      ],
+      [
+        "Blue Heron Stay",
+        "31200.00",
+        "16800.00"
+      ],
+      [
+        "Saffron Sands",
+        "19200.00",
+        "6000.00"
+      ]
+    ],
+    "text": "For Goa hotels with cancellations last weekend, the total refund money paid ranges from **\u20b919,200** to **\u20b969,600**, while pending refunds range from **\u20b96,000** to **\u20b946,800**. Some of the top values are:\n- **Casa Marigold:** \u20b969,600 paid, \u20b933,600 pending\n- **Palm Tide Resort:** \u20b959,040 paid, \u20b946,800 pending\n- **Blue Heron Stay:** \u20b931,200 paid, \u20b916,800 pending\n- **Saffron Sands:** \u20b919,200 paid, \u20b96,000 pending\nCasa Marigold has the highest amount of paid refunds, while Palm Tide Resort has the highest pending refunds."
+  },
+  {
+    "question": "What are the top 5 flight routes by confirmed revenue?",
+    "status": "COMPLETED",
+    "seconds": 14.0,
+    "sql": "WITH ranked_routes AS (\n  SELECT `Route`, MEASURE(`Revenue`) AS confirmed_revenue,\n    RANK() OVER (ORDER BY MEASURE(`Revenue`) DESC) AS rank\n  FROM ravitej_travel.metrics.booking_metrics\n  WHERE `Route` IS NOT NULL\n  GROUP BY ALL\n)\nSELECT `Route`, confirmed_revenue\nFROM ranked_routes\nWHERE rank <= 5\nORDER BY rank ASC",
+    "columns": [
+      "Route",
+      "confirmed_revenue"
+    ],
+    "rows": [
+      [
+        "Bengaluru - Mumbai",
+        "5808698.94"
+      ],
+      [
+        "Mumbai - Chennai",
+        "5133004.40"
+      ],
+      [
+        "Hyderabad - Jaipur",
+        "5031804.77"
+      ],
+      [
+        "Mumbai - Bengaluru",
+        "4465694.22"
+      ],
+      [
+        "Delhi - Hyderabad",
+        "4355002.47"
+      ]
+    ],
+    "text": "The top 5 flight routes by **confirmed revenue** are:\n- **Bengaluru - Mumbai**: \u20b95,808,698.94\n- **Mumbai - Chennai**: \u20b95,133,004.40\n- **Hyderabad - Jaipur**: \u20b95,031,804.77\n- **Mumbai - Bengaluru**: \u20b94,465,694.22\n- **Delhi - Hyderabad**: \u20b94,355,002.47\nBengaluru - Mumbai leads with the highest confirmed revenue among all routes."
+  },
+  {
+    "question": "How many booking rows were quarantined for each reason?",
+    "status": "COMPLETED",
+    "seconds": 13.9,
+    "sql": "SELECT `reject_reason`, COUNT(*) AS quarantined_rows\nFROM `ravitej_travel`.`silver`.`quarantine_bookings`\nWHERE `reject_reason` IS NOT NULL\nGROUP BY `reject_reason`\nORDER BY quarantined_rows DESC",
+    "columns": [
+      "reject_reason",
+      "quarantined_rows"
+    ],
+    "rows": [
+      [
+        "payment_mismatch",
+        "151"
+      ],
+      [
+        "duplicate_booking",
+        "120"
+      ],
+      [
+        "bad_currency",
+        "100"
+      ],
+      [
+        "unknown_customer",
+        "100"
+      ],
+      [
+        "bad_amount",
+        "100"
+      ],
+      [
+        "bad_dates",
+        "49"
+      ]
+    ],
+    "text": "There were **151 bookings quarantined due to payment mismatch**, **120 for duplicate booking**, and **100 each for bad currency, unknown customer, and bad amount**. The lowest number of quarantined bookings was for bad dates, with **49 rows**. Payment mismatch was the most common reason for quarantine among the listed categories."
+  }
+]

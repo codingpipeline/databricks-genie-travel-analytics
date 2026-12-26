@@ -1,0 +1,31 @@
+# secrets and credentials
+.env*
+*.pem
+*.key
+*.token
+.databrickscfg
+
+# Databricks local state and bundle cache
+.databricks/
+.bundle/
+
+# environments, caches, logs
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+
+# editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# generated data: rebuild with ravitej_project/generate_data.py
+ravitej_project/data/
+
+# ids and results tied to one workspace
+ravitej_project/.pipeline_id
+ravitej_project/genie/.space_id
+ravitej_project/genie/last_eval.json
