@@ -1,11 +1,19 @@
-# Ravitej Travel: ask your booking data questions in plain English
+# Databricks Genie demo: ask travel booking data in plain English
 
-A demo lakehouse on Databricks for an imaginary company that sells flights and hotel stays.
-All data, names and numbers are made up.
+A **Databricks Genie Agent** answers questions about flight and hotel bookings, and shows the SQL it wrote.
+
+<p align="center">
+  <img src="workflow_images/genie_demo.gif" width="540" alt="Databricks Genie answering two booking questions with SQL and results">
+</p>
+
+*A replay of real Genie answers, with waiting time shortened.*
+
+**Built on Databricks:** Lakeflow Spark Declarative Pipelines · Unity Catalog · metric view · Genie Agent with
+benchmarks. The company, "Ravitej Travel", is imaginary, and all data is made up.
 
 ![Architecture](workflow_images/02_architecture.png)
 
-Videos: [Genie answering questions](workflow_images/ravitej_genie_demo.mp4) (a replay of real answers) ·
+Videos: [Genie answering four questions](workflow_images/ravitej_genie_demo.mp4) ·
 [architecture walkthrough](workflow_images/ravitej_architecture.mp4)
 
 ## Credit
