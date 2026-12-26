@@ -19,7 +19,7 @@ an analyst, and then has to trust that bad rows were left out.
 
 1. **Lands** 10 raw files and keeps them exactly as they arrived (Bronze).
 2. **Checks** every booking row. Good rows go to Silver. Bad rows go to a quarantine table with a reason.
-3. **Protects** personal data: emails and phone numbers are masked.
+3. **Protects** personal data: emails and phone numbers are masked in the Silver layer. Bronze keeps them as they arrived.
 4. **Defines** revenue and cancellation figures once, in a metric view, so every answer uses the same meaning.
 5. **Answers** plain-English questions through a Genie Agent, which shows the SQL behind each answer.
 6. **Tests** the agent with 10 benchmark questions that have known SQL answers.
