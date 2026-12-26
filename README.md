@@ -39,12 +39,18 @@ an analyst, and then has to trust that bad rows were left out.
 
 Nothing is dropped silently: Silver rows plus quarantined rows always equal Bronze rows.
 
+![Data quality checks and quarantine](workflow_images/03_data_quality.png)
+
+The review-and-replay loop on the right of this diagram is a design and is not built yet.
+
 ## Questions you can ask
 
 - Which Goa hotels had the most cancellations last weekend?
 - How much of their refund money is paid and how much is still pending?
 - What are the top 5 flight routes by confirmed revenue?
 - How many booking rows were quarantined for each reason?
+
+![How a question becomes an answer](workflow_images/04_ask_genie.png)
 
 ## What I learned from testing the agent
 
